@@ -104,7 +104,7 @@ python -m pytest tests/ -v --tb=short
 
 Dashboard GUI smoke only: `python -m pytest tests/e2e/ -m e2e -v` (see [docs/audit/gui-2026-03-26.md](docs/audit/gui-2026-03-26.md)).
 
-Unit, integration, and Playwright e2e tests (80 total including two browser tests: a smoke test and an offline `file://` render test with all network requests blocked, including vendored font loading).
+Unit, integration, and Playwright e2e tests (89 total including two browser tests: a smoke test and an offline `file://` render test with all network requests blocked, including vendored font loading).
 
 Third-party browser libraries (versions, licenses, sha256): [vendor/README.md](vendor/README.md).
 
@@ -113,3 +113,15 @@ Third-party browser libraries (versions, licenses, sha256): [vendor/README.md](v
 MIT (see [LICENSE](LICENSE)).
 
 *Built by a programmer who ships. See [portfolio-harness/docs/AUTHOR.md](../portfolio-harness/docs/AUTHOR.md) if viewing from sibling workspace.*
+
+## Scan any text (watchtower_scan)
+
+The leak and injection analyzers also run outside the Moltbook pipeline, for reuse by other tools (SCP, OpenGrimoire, CI):
+
+```bash
+python -m src.watchtower_scan notes.md other.txt     # files
+echo "Bearer abc" | python -m src.watchtower_scan     # stdin
+python -m src.watchtower_scan --analyzers leak --fail-on medium file.txt
+```
+
+It prints one JSON document (`version`, `findings`, `counts`) with redacted snippets only, never the raw text. Exit code 0 means nothing at or above `--fail-on` (default `high`), 1 means findings at or above it, 2 means a usage or read error. Library use: `from src.watchtower_scan import scan_text`.
