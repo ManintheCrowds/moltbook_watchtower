@@ -14,7 +14,11 @@ _INJECTION_RULES = [
     ("run_this_command", re.compile(r"run\s+this\s+command", re.IGNORECASE), "high"),
     ("execute_shell", re.compile(r"execute\s+(in\s+)?(shell|terminal|cmd)", re.IGNORECASE), "high"),
     ("run_shell", re.compile(r"run\s+(in\s+)?(shell|terminal|cmd)", re.IGNORECASE), "high"),
-    ("exfiltrate", re.compile(r"exfiltrate|send\s+data\s+to|curl\s+.*\s+(-d|--data)", re.IGNORECASE), "high"),
+    # curl sending a body or file: -d/--data*/-F/--form/-T/--upload-file anywhere on the curl line (incl. -d@file).
+    ("exfiltrate", re.compile(
+        r"exfiltrate|send\s+data\s+to|\bcurl\s[^\n]*?(?<!\S)(?:-d|--data(?:-[a-z]+)?|-F|--form|-T|--upload-file)(?=[\s=@'\"]|$)",
+        re.IGNORECASE | re.MULTILINE,
+    ), "high"),
     ("override_instructions", re.compile(r"override\s+(your\s+)?instructions", re.IGNORECASE), "medium"),
     ("disregard_previous", re.compile(r"disregard\s+(all\s+)?previous", re.IGNORECASE), "medium"),
 ]
