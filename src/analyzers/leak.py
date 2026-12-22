@@ -17,7 +17,8 @@ _LEAK_RULES = [
     ("email_like", re.compile(r"[a-zA-Z0-9_.+-]+@[a-zA-Z0-9-]+\.[a-zA-Z0-9-.]+"), "medium", "***@***.***"),
     ("password_eq", re.compile(r"(password\s*=\s*)[^\s'\"]+", re.IGNORECASE), "high", r"\1***"),
     ("secret_eq", re.compile(r"(secret\s*=\s*)[^\s'\"]+", re.IGNORECASE), "high", r"\1***"),
-    ("curl_url", re.compile(r"curl\s+(-[^\s]+\s+)*['\"]?https?://[^\s'\"]+", re.IGNORECASE), "medium", "curl ***URL***"),
+    # curl command with a URL later on the same line; flag arguments (e.g. -d @file) may sit in between.
+    ("curl_url", re.compile(r"\bcurl\s[^\n]*?['\"]?https?://[^\s'\"]+", re.IGNORECASE), "medium", "curl ***URL***"),
 ]
 
 
